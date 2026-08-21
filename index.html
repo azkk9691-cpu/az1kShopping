@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXE STORE — Zamonaviy Onlayn Do'kon</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- Toast Bildirishnomalar Idishi -->
+  <div id="toast-container"></div>
+
+  <!-- TOP BANNER -->
+  <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white text-xs font-semibold py-2 px-4 text-center flex items-center justify-center gap-3">
+    <span class="inline-flex items-center gap-1.5 bg-white/20 px-2 py-0.5 rounded-full text-[11px] uppercase tracking-wide">
+      <i class="fa-solid fa-fire text-amber-300"></i> Maxsus taklif
+    </span>
+    <span>Barcha tovarlarga 30% gacha chegirmalar! Promo kod: <b>BOMBA20</b></span>
+  </div>
+
+  <!-- HEADER / NAVBAR -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-200/80 dark:border-slate-800/80 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-4">
+        
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-pink-500 flex items-center justify-center text-white text-xl shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-bag-shopping"></i>
+          </div>
+          <div>
+            <span class="text-2xl font-black tracking-tight text-slate-900 dark:text-white">LUXE<span class="text-indigo-600 dark:text-indigo-400">STORE</span></span>
+            <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 -mt-1">Premium Shopping</span>
+          </div>
+        </a>
+
+        <!-- Qidiruv Maydoni (Katta ekranlar) -->
+        <div class="hidden md:flex flex-1 max-w-lg mx-6 relative">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          </div>
+          <input type="text" id="search-input" placeholder="Mahsulotlar, toifalar yoki brendlarni qidiring..." 
+            class="w-full pl-10 pr-4 py-2.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white transition-all shadow-inner">
+        </div>
+
+        <!-- Boshqaruv tugmalari (Valyuta, Dark mode, Wishlist, Cart) -->
+        <div class="flex items-center gap-2.5 sm:gap-3.5">
+          
+          <!-- Valyuta tanlash -->
+          <div class="relative hidden sm:block">
+            <select id="currency-select" class="bg-slate-100 dark:bg-slate-900 text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer">
+              <option value="UZS">UZS (so'm)</option>
+              <option value="USD">USD ($)</option>
+            </select>
+          </div>
+
+          <!-- Tungi / Kunduzgi rejim -->
+          <button onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center transition-all border border-slate-200 dark:border-slate-800" title="Rejimni o'zgartirish">
+            <i class="fa-solid fa-moon theme-toggle-icon text-base"></i>
+          </button>
+
+          <!-- Foydalanuvchi Akkaunti (Kirish / Registratsiya) -->
+          <div class="relative">
+            <!-- Tizimga kirmagan holat -->
+            <button id="auth-btn-guest" onclick="openAuthModal('login')" class="flex items-center gap-2 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-200 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all border border-slate-200 dark:border-slate-800">
+              <i class="fa-regular fa-user text-sm"></i>
+              <span class="hidden sm:inline">Kirish / Register</span>
+            </button>
+
+            <!-- Tizimga kirgan holat -->
+            <div id="auth-user-dropdown-container" class="relative hidden">
+              <button onclick="toggleUserDropdown(event)" class="flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+                <div id="header-user-avatar" class="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-xs font-bold">
+                  U
+                </div>
+                <span id="header-user-name" class="max-w-[100px] truncate hidden sm:inline">Foydalanuvchi</span>
+                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+              </button>
+
+              <!-- Dropdown Menu -->
+              <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 py-2 z-50">
+                <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
+                  <p class="text-[11px] text-slate-400">Tizimga kirildi:</p>
+                  <p id="dropdown-user-email" class="text-xs font-bold text-slate-800 dark:text-white truncate">foydalanuvchi@mail.com</p>
+                </div>
+                <button onclick="openProfileModal(); toggleUserDropdown()" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                  <i class="fa-regular fa-id-badge text-indigo-500"></i> Mening profilim
+                </button>
+                <button onclick="openOrdersModal(); toggleUserDropdown()" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                  <i class="fa-solid fa-box-open text-indigo-500"></i> Buyurtmalar tarixi
+                </button>
+                <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
+                <button onclick="logoutUser(); toggleUserDropdown()" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors font-bold">
+                  <i class="fa-solid fa-right-from-bracket"></i> Tizimdan chiqish
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sevimlilar (Wishlist) -->
+          <button onclick="openWishlistDrawer()" class="relative w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-rose-500 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center transition-all border border-slate-200 dark:border-slate-800" title="Sevimlilar">
+            <i class="fa-regular fa-heart text-base"></i>
+            <span class="wishlist-badge-count hidden absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-md">0</span>
+          </button>
+
+          <!-- Savatcha (Cart) -->
+          <button onclick="openCartDrawer()" class="relative flex items-center gap-2.5 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/50 transition-all active:scale-95">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="hidden sm:inline">Savat</span>
+            <span class="cart-badge-count hidden bg-white text-indigo-600 text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm">0</span>
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Mobil Qidiruv (Kichik ekranlar) -->
+      <div class="pb-3 md:hidden">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          </div>
+          <input type="text" oninput="state.searchQuery=this.value; renderAllProducts()" placeholder="Mahsulot qidirish..." 
+            class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ASOSIY QISM (MAIN) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
+
+    <!-- HERO SLIDER SECTION -->
+    <section class="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-900 min-h-[380px] sm:min-h-[460px] flex items-center">
+      
+      <!-- Slide 1: iPhone 15 Pro -->
+      <div class="hero-slide active">
+        <img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=1600&q=80" 
+             alt="Apple iPhone 15 Pro Max" class="absolute inset-0 w-full h-full object-cover opacity-35 scale-105">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/70 to-transparent"></div>
+        <div class="relative z-10 max-w-2xl px-6 sm:px-12 py-12 text-white">
+          <span class="inline-block bg-indigo-500/30 border border-indigo-400/40 text-indigo-300 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">
+            🔥 Yil yangiligi
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-black leading-tight mb-4">
+            Titanium Quvvati. <br><span class="text-gradient">iPhone 15 Pro Max</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mb-6 line-clamp-2">
+            A17 Pro protsessori, titan korpus va 5x optik zum. Bugun buyurtma qiling va 10% chegirmaga ega bo'ling.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <button onclick="openQuickView(1)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-7 py-3.5 rounded-2xl font-bold text-sm shadow-xl shadow-indigo-600/40 transition-all flex items-center gap-2 hover:translate-x-1">
+              Xarid qilish <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button onclick="document.getElementById('catalog-section').scrollIntoView({behavior: 'smooth'})" class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 px-6 py-3.5 rounded-2xl font-bold text-sm transition-all">
+              Barcha tovarlar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Nike Air Max -->
+      <div class="hero-slide">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1600&q=80" 
+             alt="Nike Air Max" class="absolute inset-0 w-full h-full object-cover opacity-35 scale-105">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/70 to-transparent"></div>
+        <div class="relative z-10 max-w-2xl px-6 sm:px-12 py-12 text-white">
+          <span class="inline-block bg-rose-500/30 border border-rose-400/40 text-rose-300 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">
+            ⚡ Sport va Qulaylik
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-black leading-tight mb-4">
+            Nike Air Max 270 <br><span class="text-gradient">Premium To'plam</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mb-6 line-clamp-2">
+            Maksimal qulaylik beruvchi Air yostiqchasi va har bir qadamingizda yengillik.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <button onclick="openQuickView(3)" class="bg-rose-600 hover:bg-rose-700 text-white px-7 py-3.5 rounded-2xl font-bold text-sm shadow-xl shadow-rose-600/40 transition-all flex items-center gap-2 hover:translate-x-1">
+              Batafsil ko'rish <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button onclick="document.getElementById('catalog-section').scrollIntoView({behavior: 'smooth'})" class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/20 px-6 py-3.5 rounded-2xl font-bold text-sm transition-all">
+              Poyabzallar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Rolex & Luxury -->
+      <div class="hero-slide">
+        <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1600&q=80" 
+             alt="Rolex Luxury" class="absolute inset-0 w-full h-full object-cover opacity-35 scale-105">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/70 to-transparent"></div>
+        <div class="relative z-10 max-w-2xl px-6 sm:px-12 py-12 text-white">
+          <span class="inline-block bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">
+            👑 Hashamatli Uslub
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-black leading-tight mb-4">
+            Rolex & Parfyumeriya <br><span class="text-gradient">Eksklyuziv Kolleksiya</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mb-6 line-clamp-2">
+            O'zingizga va yaqinlaringizga haqiqiy go'zallik va hashamatni sovg'a qiling.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <button onclick="openQuickView(5)" class="bg-amber-600 hover:bg-amber-700 text-white px-7 py-3.5 rounded-2xl font-bold text-sm shadow-xl shadow-amber-600/40 transition-all flex items-center gap-2 hover:translate-x-1">
+              Buyurtma berish <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slider Arrows -->
+      <button id="hero-prev" class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-all z-20">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button id="hero-next" class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-all z-20">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+
+      <!-- Slider Dots -->
+      <div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
+        <button class="hero-dot w-8 h-2.5 rounded-full bg-white transition-all"></button>
+        <button class="hero-dot w-2.5 h-2.5 rounded-full bg-white/40 transition-all"></button>
+        <button class="hero-dot w-2.5 h-2.5 rounded-full bg-white/40 transition-all"></button>
+      </div>
+
+    </section>
+
+    <!-- AFZALLIKLAR (FEATURES) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-truck-fast"></i>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm text-slate-800 dark:text-white">Tezkor yetkazib berish</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">O'zbekiston bo'ylab 1-2 kunda</p>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm text-slate-800 dark:text-white">100% Asl mahsulot</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Kafolatlangan sifat</p>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-credit-card"></i>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm text-slate-800 dark:text-white">Xavfsiz to'lov</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Payme, Click, Naqd</p>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm text-slate-800 dark:text-white">24/7 Qo'llab-quvvatlash</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Doimiy mijozlar xizmati</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASH SALE (KUN CHEGIRMALARI) -->
+    <section class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-rose-500/10 via-pink-500/5 to-indigo-500/10 border border-rose-200/50 dark:border-rose-900/30">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-3 h-3 rounded-full bg-rose-500 badge-live"></span>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-rose-500">Flash Sale</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">Kun Chegirmalari 🔥</h2>
+        </div>
+
+        <!-- Countdown Timer -->
+        <div class="flex items-center gap-2 bg-white dark:bg-slate-900 px-4 py-2.5 rounded-2xl shadow-md border border-slate-200 dark:border-slate-800">
+          <div class="text-center">
+            <span id="timer-hours" class="block font-black text-base text-rose-500">23</span>
+            <span class="text-[9px] uppercase font-bold text-slate-400">Soat</span>
+          </div>
+          <span class="font-black text-slate-400">:</span>
+          <div class="text-center">
+            <span id="timer-mins" class="block font-black text-base text-rose-500">45</span>
+            <span class="text-[9px] uppercase font-bold text-slate-400">Daqiqa</span>
+          </div>
+          <span class="font-black text-slate-400">:</span>
+          <div class="text-center">
+            <span id="timer-secs" class="block font-black text-base text-rose-500">18</span>
+            <span class="text-[9px] uppercase font-bold text-slate-400">Soniya</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flash Sale Mahsulotlari Grid -->
+      <div id="flash-sale-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <!-- JS orqali to'ldiriladi -->
+      </div>
+    </section>
+
+    <!-- ASOSIY KATALOG BO'LIMI (FILTERS & PRODUCTS) -->
+    <section id="catalog-section" class="space-y-8">
+      
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-2">Mahsulotlar Katalogi</h2>
+        <p class="text-slate-500 dark:text-slate-400 text-sm">O'zingizga yoqqan toifani tanlang va saralang</p>
+      </div>
+
+      <!-- Kategoriya Tugmalari (Tabs) -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <button data-category="all" class="category-btn active px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-indigo-600 text-white transition-all shadow-md">
+          <i class="fa-solid fa-border-all mr-1.5"></i> Barchasi
+        </button>
+        <button data-category="electronics" class="category-btn px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800 transition-all">
+          <i class="fa-solid fa-laptop mr-1.5"></i> Elektronika
+        </button>
+        <button data-category="shoes" class="category-btn px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800 transition-all">
+          <i class="fa-solid fa-shoe-prints mr-1.5"></i> Poyabzallar
+        </button>
+        <button data-category="clothing" class="category-btn px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800 transition-all">
+          <i class="fa-solid fa-shirt mr-1.5"></i> Kiyimlar
+        </button>
+        <button data-category="accessories" class="category-btn px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800 transition-all">
+          <i class="fa-solid fa-clock mr-1.5"></i> Aksessuarlar
+        </button>
+        <button data-category="perfume" class="category-btn px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800 transition-all">
+          <i class="fa-solid fa-spray-can-sparkles mr-1.5"></i> Parfyumeriya
+        </button>
+      </div>
+
+      <!-- Filtr va Saralash Paneli -->
+      <div class="glass-card p-4 sm:p-5 rounded-2xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        
+        <!-- Natijalar soni -->
+        <span id="products-count" class="text-xs font-bold text-slate-500 dark:text-slate-400">
+          12 ta mahsulot topildi
+        </span>
+
+        <div class="flex flex-wrap items-center gap-4">
+          
+          <!-- Narx Slayderi -->
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Maks. narx:</span>
+            <input type="range" id="price-slider" min="300000" max="40000000" step="500000" value="40000000" 
+              class="w-28 sm:w-36 accent-indigo-600 cursor-pointer">
+            <span id="price-slider-display" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 min-w-[90px]">
+              40,000,000 so'm
+            </span>
+          </div>
+
+          <!-- Saralash Dropdown -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Saralash:</span>
+            <select id="sort-select" class="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold px-3 py-2 text-slate-700 dark:text-slate-200 focus:outline-none">
+              <option value="default">Tavsiya etilgan</option>
+              <option value="price-low">Arzonroqdan qimmatroqqa</option>
+              <option value="price-high">Qimmatroqdan arzonroqqa</option>
+              <option value="rating">Eng yuqori reyting</option>
+              <option value="discount">Katta chegirma</option>
+            </select>
+          </div>
+
+          <!-- Filtrlarni tozalash -->
+          <button onclick="resetFilters()" class="text-xs font-bold text-rose-500 hover:text-rose-600 flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all">
+            <i class="fa-solid fa-rotate-left"></i> Tozalash
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Mahsulotlar Ro'yxati (Grid) -->
+      <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <!-- JS orqali chiqariladi -->
+      </div>
+
+    </section>
+
+    <!-- MIJOZLAR FIKRLARI (TESTIMONIALS) -->
+    <section class="pt-8 space-y-6">
+      <div class="text-center max-w-xl mx-auto">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-2">Mijozlarimiz fikrlari</h2>
+        <p class="text-slate-500 dark:text-slate-400 text-sm">Bizdan xarid qilgan mamnun mijozlarning haqiqiy taassurotlari</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card p-6 rounded-3xl space-y-4">
+          <div class="flex items-center gap-1 text-amber-400 text-sm">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 text-sm italic">
+            "iPhone 15 Pro Max buyurtma qilgandim, 24 soat ichida yetkazib berishdi. Mahsulot 100% original va yangi holatda keldi. Rahmat!"
+          </p>
+          <div class="flex items-center gap-3 pt-2">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 text-white font-bold flex items-center justify-center text-sm">
+              AS
+            </div>
+            <div>
+              <h5 class="font-bold text-sm text-slate-800 dark:text-white">Azizbek Sobirov</h5>
+              <span class="text-xs text-slate-400">Toshkent sh.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl space-y-4">
+          <div class="flex items-center gap-1 text-amber-400 text-sm">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 text-sm italic">
+            "Nike krossovkasi juda qulay, oyoqqa mos keldi. Saytning dizayni va ishlashi esa juda chiroyli, hamma narsa tez va oson ishlaydi."
+          </p>
+          <div class="flex items-center gap-3 pt-2">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 text-white font-bold flex items-center justify-center text-sm">
+              MR
+            </div>
+            <div>
+              <h5 class="font-bold text-sm text-slate-800 dark:text-white">Madina Rahimova</h5>
+              <span class="text-xs text-slate-400">Samarqand sh.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl space-y-4">
+          <div class="flex items-center gap-1 text-amber-400 text-sm">
+            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 text-sm italic">
+            "BOMBA20 promo kodidan foydalanib Tom Ford atirini katta chegirma bilan oldim. Xushbo'yligi zo'r, uzoq saqlanadi. Tavsiya qilaman!"
+          </p>
+          <div class="flex items-center gap-3 pt-2">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-600 text-white font-bold flex items-center justify-center text-sm">
+              JO
+            </div>
+            <div>
+              <h5 class="font-bold text-sm text-slate-800 dark:text-white">Jasur Olimov</h5>
+              <span class="text-xs text-slate-400">Buxoro sh.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER / OBUNA -->
+    <section class="rounded-3xl bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-950 p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl">
+      <div class="relative z-10 max-w-2xl">
+        <span class="bg-indigo-500/30 text-indigo-300 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-3 inline-block">
+          Email xabarnoma
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black mb-3">Aksiyalarni birinchi bo'lib biling!</h2>
+        <p class="text-slate-300 text-sm sm:text-base mb-6">
+          Obuna bo'ling va birinchi buyurtmangiz uchun <b class="text-indigo-400">15% chegirma</b> kuponiga ega bo'ling.
+        </p>
+        <form onsubmit="handleNewsletter(event)" class="flex flex-col sm:flex-row gap-3">
+          <input type="email" id="newsletter-email" required placeholder="Email manzilingizni kiriting..." 
+            class="flex-1 px-5 py-3.5 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 backdrop-blur-md text-sm">
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-2xl transition-all shadow-lg shadow-indigo-600/50">
+            Obuna bo'lish
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pt-12 pb-8 mt-16 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        
+        <!-- Do'kon haqida -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-pink-500 flex items-center justify-center text-white text-lg">
+              <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+            <span class="text-xl font-black text-slate-900 dark:text-white">LUXE<span class="text-indigo-600">STORE</span></span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            O'zbekistondagi eng zamonaviy va sifatli mahsulotlar savdo platformasi. Qulay xaridlar va ishonchli yetkazib berish.
+          </p>
+          <div class="flex items-center gap-3 text-slate-400">
+            <a href="#" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:text-indigo-600 flex items-center justify-center transition-colors"><i class="fa-brands fa-telegram"></i></a>
+            <a href="#" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:text-pink-600 flex items-center justify-center transition-colors"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:text-blue-600 flex items-center justify-center transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:text-red-600 flex items-center justify-center transition-colors"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <!-- Toifalar -->
+        <div>
+          <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-4 uppercase tracking-wider">Toifalar</h4>
+          <ul class="space-y-2 text-xs text-slate-500 dark:text-slate-400">
+            <li><a href="#catalog-section" class="hover:text-indigo-600 transition-colors">Smartfonlar va Texnika</a></li>
+            <li><a href="#catalog-section" class="hover:text-indigo-600 transition-colors">Krossovkalar va Poyabzallar</a></li>
+            <li><a href="#catalog-section" class="hover:text-indigo-600 transition-colors">Erkaklar va Ayollar Kiyimlari</a></li>
+            <li><a href="#catalog-section" class="hover:text-indigo-600 transition-colors">Hashamatli Soatlar</a></li>
+            <li><a href="#catalog-section" class="hover:text-indigo-600 transition-colors">Original Parfyumeriya</a></li>
+          </ul>
+        </div>
+
+        <!-- Mijozlar uchun -->
+        <div>
+          <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-4 uppercase tracking-wider">Mijozlar uchun</h4>
+          <ul class="space-y-2 text-xs text-slate-500 dark:text-slate-400">
+            <li><a href="javascript:void(0)" onclick="openCartDrawer()" class="hover:text-indigo-600 transition-colors">Mening savatim</a></li>
+            <li><a href="javascript:void(0)" onclick="openWishlistDrawer()" class="hover:text-indigo-600 transition-colors">Sevimlilar ro'yxati</a></li>
+            <li><a href="#" class="hover:text-indigo-600 transition-colors">Yetkazib berish shartlari</a></li>
+            <li><a href="#" class="hover:text-indigo-600 transition-colors">Kafolat va qaytarish</a></li>
+            <li><a href="#" class="hover:text-indigo-600 transition-colors">Maxfiylik siyosati</a></li>
+          </ul>
+        </div>
+
+        <!-- Bog'lanish -->
+        <div>
+          <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-4 uppercase tracking-wider">Bog'lanish</h4>
+          <ul class="space-y-2 text-xs text-slate-500 dark:text-slate-400">
+            <li class="flex items-center gap-2">
+              <i class="fa-solid fa-phone text-indigo-600"></i> 
+              <a href="tel:+998943212010" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors font-bold text-slate-800 dark:text-slate-200">
+                +998 (94) 321-20-10
+              </a>
+            </li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-envelope text-indigo-600"></i> info@luxestore.uz</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-indigo-600"></i> Toshkent sh., Amir Temur ko'chasi, 107</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Copyright va To'lov Tizimlari -->
+      <div class="border-t border-slate-200 dark:border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <p>© 2026 LUXE STORE. Barcha huquqlar himoyalangan.</p>
+        <div class="flex items-center gap-3 text-base">
+          <span class="font-bold text-[11px] uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">Payme</span>
+          <span class="font-bold text-[11px] uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-cyan-600">Click</span>
+          <span class="font-bold text-[11px] uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-purple-600">Uzum</span>
+          <i class="fa-brands fa-cc-visa text-blue-600"></i>
+          <i class="fa-brands fa-cc-mastercard text-rose-500"></i>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS VA DRAWERS ==================== -->
+
+  <!-- 1. CART (SAVATCHA) DRAWER -->
+  <div id="cart-drawer" class="drawer-backdrop fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-end">
+    <div class="drawer-content w-full max-w-md bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col justify-between p-6 overflow-y-auto">
+      
+      <!-- Drawer Header -->
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-cart-shopping text-indigo-600 text-lg"></i>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Savatchangiz</h3>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="clearCart()" class="text-xs font-bold text-rose-500 hover:underline" title="Savatni tozalash">Tozalash</button>
+            <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bo'sh savat holati -->
+        <div id="cart-empty-state" class="py-16 text-center">
+          <div class="w-16 h-16 rounded-full bg-indigo-50 dark:bg-slate-800 text-indigo-500 flex items-center justify-center text-2xl mx-auto mb-3">
+            <i class="fa-solid fa-bag-shopping"></i>
+          </div>
+          <h4 class="font-bold text-slate-800 dark:text-white mb-1">Savatingiz bo'sh</h4>
+          <p class="text-xs text-slate-400 mb-6">Xarid qilish uchun katalogdagi tovarlarni tanlang</p>
+          <button onclick="closeCartDrawer(); document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition-all shadow-md">
+            Xaridni boshlash
+          </button>
+        </div>
+
+        <!-- Savatdagi mahsulotlar ro'yxati -->
+        <div id="cart-items-container" class="space-y-3 mt-4">
+          <!-- JS orqali to'ldiriladi -->
+        </div>
+      </div>
+
+      <!-- Drawer Footer (Hisob-kitob va Checkout) -->
+      <div id="cart-footer" class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
+        
+        <!-- Promo Kod Kiritish -->
+        <div class="flex gap-2">
+          <input type="text" id="promo-input" placeholder="Promo kod: BOMBA20" class="flex-1 px-3.5 py-2 text-xs font-bold uppercase rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button onclick="applyPromoCode()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all">
+            Qo'llash
+          </button>
+        </div>
+
+        <!-- Narxlar hisob-kitobi -->
+        <div class="space-y-2 text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex justify-between">
+            <span>Mahsulotlar summasi:</span>
+            <span id="cart-subtotal" class="font-bold text-slate-800 dark:text-white">0 so'm</span>
+          </div>
+          <div class="flex justify-between text-emerald-600 hidden font-bold">
+            <span>Chegirma:</span>
+            <span id="cart-discount">0 so'm</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Yetkazib berish:</span>
+            <span id="cart-delivery" class="font-bold text-slate-800 dark:text-white">0 so'm</span>
+          </div>
+          <div class="border-t border-slate-200 dark:border-slate-800 pt-2 flex justify-between text-sm font-black text-indigo-600 dark:text-indigo-400">
+            <span>Jami to'lov:</span>
+            <span id="cart-total">0 so'm</span>
+          </div>
+        </div>
+
+        <!-- Buyurtma berish tugmasi -->
+        <button onclick="openCheckoutModal()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white py-3.5 rounded-xl font-extrabold text-sm shadow-xl shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all active:scale-98">
+          <span>Buyurtmani rasmiylashtirish</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 2. WISHLIST (SEVIMLILAR) DRAWER -->
+  <div id="wishlist-drawer" class="drawer-backdrop fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-end">
+    <div class="drawer-content w-full max-w-md bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col justify-between p-6 overflow-y-auto">
+      
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-heart text-rose-500 text-lg"></i>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Sevimlilar</h3>
+          </div>
+          <button onclick="closeWishlistDrawer()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Bo'sh Wishlist -->
+        <div id="wishlist-empty-state" class="py-16 text-center">
+          <div class="w-16 h-16 rounded-full bg-rose-50 dark:bg-slate-800 text-rose-500 flex items-center justify-center text-2xl mx-auto mb-3">
+            <i class="fa-regular fa-heart"></i>
+          </div>
+          <h4 class="font-bold text-slate-800 dark:text-white mb-1">Sevimlilar ro'yxati bo'sh</h4>
+          <p class="text-xs text-slate-400 mb-6">O'zingizga yoqqan tovarlarning yurakchasini bosing</p>
+        </div>
+
+        <!-- Wishlist Mahsulotlari -->
+        <div id="wishlist-items-container" class="space-y-3 mt-4">
+          <!-- JS orqali to'ldiriladi -->
+        </div>
+      </div>
+
+      <div id="wishlist-footer" class="pt-4 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="addAllWishlistToCart()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-extrabold text-sm shadow-xl shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all">
+          <i class="fa-solid fa-cart-arrow-down"></i>
+          <span>Barchasini savatga qo'shish</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. QUICK VIEW (MAHSULOT MODALI) -->
+  <div id="quick-view-modal" class="modal-backdrop fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto relative">
+      <button onclick="closeQuickView()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center z-10">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div id="quick-view-content">
+        <!-- JS orqali to'ldiriladi -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. CHECKOUT (BUYURTMA BERISH) MODAL -->
+  <div id="checkout-modal" class="modal-backdrop fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto relative">
+      <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center z-10">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-truck-ramp-box"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-black text-slate-900 dark:text-white">Buyurtmani Rasmiylashtirish</h3>
+          <p class="text-xs text-slate-400">Yetkazib berish ma'lumotlarini kiriting</p>
+        </div>
+      </div>
+
+      <form onsubmit="processOrder(event)" class="space-y-4">
+        
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Ism va Familiyangiz *</label>
+          <input type="text" id="checkout-name" required placeholder="Masalan: Sardor Aliyev" 
+            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Telefon Raqamingiz *</label>
+          <input type="tel" id="checkout-phone" required placeholder="+998 (90) 123-45-67" 
+            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Yetkazib Berish Manzili *</label>
+          <input type="text" id="checkout-address" required placeholder="Shahar, tuman, ko'cha, uy raqami" 
+            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+        </div>
+
+        <!-- To'lov usullari -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2">To'lov Usuli</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <label class="cursor-pointer border border-indigo-500/40 bg-indigo-50/50 dark:bg-indigo-950/40 p-3 rounded-xl flex flex-col items-center justify-center text-center gap-1">
+              <input type="radio" name="payment_method" value="Payme" checked class="accent-indigo-600">
+              <span class="text-xs font-black text-slate-800 dark:text-white">Payme</span>
+            </label>
+            <label class="cursor-pointer border border-slate-200 dark:border-slate-700 p-3 rounded-xl flex flex-col items-center justify-center text-center gap-1">
+              <input type="radio" name="payment_method" value="Click" class="accent-indigo-600">
+              <span class="text-xs font-black text-slate-800 dark:text-white">Click</span>
+            </label>
+            <label class="cursor-pointer border border-slate-200 dark:border-slate-700 p-3 rounded-xl flex flex-col items-center justify-center text-center gap-1">
+              <input type="radio" name="payment_method" value="Uzum" class="accent-indigo-600">
+              <span class="text-xs font-black text-slate-800 dark:text-white">Uzum</span>
+            </label>
+            <label class="cursor-pointer border border-slate-200 dark:border-slate-700 p-3 rounded-xl flex flex-col items-center justify-center text-center gap-1">
+              <input type="radio" name="payment_method" value="Naqd (Yetkazilganda)" class="accent-indigo-600">
+              <span class="text-xs font-black text-slate-800 dark:text-white">Naqd</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Buyurtma Xulosasi -->
+        <div id="checkout-order-summary" class="bg-slate-100 dark:bg-slate-800/60 p-4 rounded-2xl">
+          <!-- JS orqali to'ldiriladi -->
+        </div>
+
+        <button type="submit" id="checkout-submit-btn" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white py-3.5 rounded-xl font-black text-sm shadow-xl shadow-indigo-600/30 transition-all">
+          Buyurtmani tasdiqlash
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. SUCCESS MODAL (BUYURTMA CHEKI) -->
+  <div id="success-modal" class="modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-6 sm:p-8 text-center relative">
+      
+      <div class="w-20 h-20 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 animate-bounce">
+        <i class="fa-solid fa-check"></i>
+      </div>
+
+      <h3 class="text-2xl font-black text-slate-900 dark:text-white mb-1">Buyurtmangiz Qabul Qilindi!</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">Operatorlarimiz tez orada siz bilan bog'lanishadi.</p>
+
+      <div id="success-order-details" class="mb-6">
+        <!-- JS orqali to'ldiriladi -->
+      </div>
+
+      <button onclick="closeSuccessModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all">
+        Xaridni davom ettirish
+      </button>
+
+    </div>
+  </div>
+
+  <!-- 6. AUTH (KIRISH VA REGISTRATSIYA) MODAL -->
+  <div id="auth-modal" class="modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-6 sm:p-8 relative">
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center z-10">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <!-- Auth Tab Navigation -->
+      <div class="flex items-center p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl mb-6">
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-xs font-black transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+          Kirish
+        </button>
+        <button id="auth-tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 rounded-xl text-xs font-black transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">
+          Ro'yxatdan o'tish
+        </button>
+      </div>
+
+      <!-- KIRISH (LOGIN) FORMASI -->
+      <div id="login-form-container">
+        <div class="text-center mb-6">
+          <h3 class="text-xl font-black text-slate-900 dark:text-white">Xush kelibsiz! 👋</h3>
+          <p class="text-xs text-slate-400 mt-1">Hisobingizga kiring va xaridlarni boshqaring</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Email yoki Telefon *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-regular fa-envelope text-sm"></i>
+              </span>
+              <input type="text" id="login-identifier" required placeholder="example@mail.com yoki +99890..." 
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Parol *</label>
+              <a href="javascript:void(0)" onclick="showToast('Parolni tiklash havolasi emailingizga yuborildi!', 'info')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Unutdingizmi?</a>
+            </div>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-lock text-sm"></i>
+              </span>
+              <input type="password" id="login-password" required placeholder="••••••••" 
+                class="w-full pl-10 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="login-remember" checked class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
+            <label for="login-remember" class="text-xs text-slate-600 dark:text-slate-300 cursor-pointer">Meni eslab qol</label>
+          </div>
+
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            <span>Tizimga kirish</span>
+          </button>
+        </form>
+
+        <div class="relative my-6 text-center">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
+          <span class="relative bg-white dark:bg-slate-900 px-3 text-xs font-bold text-slate-400 uppercase">Yoki</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="quickSocialLogin('Google')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all">
+            <i class="fa-brands fa-google text-red-500"></i> Google
+          </button>
+          <button onclick="quickSocialLogin('Telegram')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all">
+            <i class="fa-brands fa-telegram text-blue-500"></i> Telegram
+          </button>
+        </div>
+      </div>
+
+      <!-- RO'YXATDAN O'TISH (REGISTER) FORMASI -->
+      <div id="register-form-container" class="hidden">
+        <div class="text-center mb-6">
+          <h3 class="text-xl font-black text-slate-900 dark:text-white">Yangi Hisob Ochish 🚀</h3>
+          <p class="text-xs text-slate-400 mt-1">Ro'yxatdan o'ting va 15% bonus chegirmaga ega bo'ling!</p>
+        </div>
+
+        <form onsubmit="handleRegister(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">To'liq Ismingiz *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-regular fa-user text-sm"></i>
+              </span>
+              <input type="text" id="reg-name" required placeholder="Masalan: Sardor Aliyev" 
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Email Manzil *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-regular fa-envelope text-sm"></i>
+              </span>
+              <input type="email" id="reg-email" required placeholder="sardor@gmail.com" 
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Telefon Raqamingiz *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-phone text-sm"></i>
+              </span>
+              <input type="tel" id="reg-phone" required placeholder="+998 (90) 123-45-67" 
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Parol Yarating *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-lock text-sm"></i>
+              </span>
+              <input type="password" id="reg-password" required minlength="6" placeholder="Kamida 6 ta belgi" 
+                class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+              <button type="button" onclick="togglePasswordVisibility('reg-password', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Parolni Tasdiqlang *</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-lock-open text-sm"></i>
+              </span>
+              <input type="password" id="reg-confirm-password" required minlength="6" placeholder="Parolni qayta kiriting" 
+                class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white">
+              <button type="button" onclick="togglePasswordVisibility('reg-confirm-password', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-2 pt-1">
+            <input type="checkbox" id="reg-terms" required class="w-4 h-4 mt-0.5 rounded accent-indigo-600 cursor-pointer">
+            <label for="reg-terms" class="text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
+              Foydalanish shartlari va maxfiylik siyosatiga roziman
+            </label>
+          </div>
+
+          <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Ro'yxatdan o'tish</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 7. FOYDALANUVCHI PROFILI MODALI -->
+  <div id="profile-modal" class="modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-6 sm:p-8 relative">
+      <button onclick="closeProfileModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center z-10">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div id="profile-modal-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-2xl font-black shadow-lg">
+          U
+        </div>
+        <div>
+          <h3 id="profile-modal-name" class="text-lg font-black text-slate-900 dark:text-white">Foydalanuvchi</h3>
+          <p id="profile-modal-email" class="text-xs text-slate-400">email@example.com</p>
+          <span class="inline-block bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-md mt-1">Faol mijoz</span>
+        </div>
+      </div>
+
+      <form onsubmit="updateUserProfile(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Ism va Familiya</label>
+          <input type="text" id="profile-name-input" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Telefon Raqam</label>
+          <input type="tel" id="profile-phone-input" required class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Yetkazib Berish Asosiy Manzili</label>
+          <input type="text" id="profile-address-input" placeholder="Toshkent, Chilonzor tumani..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold text-sm shadow-md transition-all">
+          O'zgarishlarni saqlash
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 8. BUYURTMALAR TARIXI MODALI -->
+  <div id="orders-modal" class="modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-6 sm:p-8 max-h-[85vh] overflow-y-auto relative">
+      <button onclick="closeOrdersModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center z-10">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-boxes-stacked"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-black text-slate-900 dark:text-white">Buyurtmalar Tarixi</h3>
+          <p class="text-xs text-slate-400">Sizning barcha bergan buyurtmalaringiz</p>
+        </div>
+      </div>
+
+      <div id="orders-history-container" class="space-y-4">
+        <!-- JS orqali to'ldiriladi -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. AI SHOPPING ASSISTANT WIDGET ==================== -->
+  
+  <!-- AI Floating Trigger Button -->
+  <div class="fixed bottom-6 right-6 z-40 flex items-center gap-3">
+    <div class="hidden md:flex items-center gap-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-white px-3.5 py-2 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 text-xs font-bold animate-bounce">
+      <span>Savolingiz bormi? AI dan so'rang!</span>
+      <span class="text-indigo-500">✨</span>
+    </div>
+
+    <button onclick="toggleAiChat()" id="ai-toggle-btn" class="ai-pulse-glow w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white flex items-center justify-center text-2xl shadow-2xl hover:scale-110 active:scale-95 transition-all cursor-pointer">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+    </button>
+  </div>
+
+  <!-- AI Chat Window -->
+  <div id="ai-chat-window" class="fixed bottom-24 right-4 sm:right-6 w-[94vw] sm:w-[400px] h-[560px] max-h-[82vh] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 z-50 flex flex-col justify-between overflow-hidden">
+    
+    <!-- AI Header -->
+    <div class="p-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white flex items-center justify-between shrink-0 shadow-md">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xl shadow-inner">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h4 class="font-extrabold text-sm">Luxe AI Maslahatchi</h4>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <p class="text-[11px] text-white/80">Onlayn • Aqlli xarid yordamchisi</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button onclick="clearAiChat()" class="w-8 h-8 rounded-lg hover:bg-white/20 flex items-center justify-center text-xs transition-colors" title="Chatni tozalash">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+        <button onclick="toggleAiChat()" class="w-8 h-8 rounded-lg hover:bg-white/20 flex items-center justify-center text-sm transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- AI Chat Messages Body -->
+    <div id="ai-messages-body" class="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-50 dark:bg-slate-950/60 text-xs">
+      
+      <!-- Welcome Message -->
+      <div class="flex items-start gap-2.5">
+        <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-indigo-600 to-pink-500 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow">
+          <i class="fa-solid fa-sparkles"></i>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl rounded-tl-sm shadow-sm border border-slate-100 dark:border-slate-700/60 text-slate-800 dark:text-slate-200 max-w-[85%] leading-relaxed space-y-2">
+          <p>Assalomu alaykum! Men <b>Luxe AI</b> do'kon bo'yicha aqlli yordamchisiman. 🛍️</p>
+          <p>Sizga mahsulot tanlash, chegirmalarni topish yoki narxlar bo'yicha yordam bera olaman. Nima qidiryapsiz?</p>
+        </div>
+      </div>
+
+      <!-- Suggestion Chips Container -->
+      <div id="ai-quick-suggestions" class="space-y-1.5 pt-1">
+        <p class="text-[11px] font-bold text-slate-400">Tezkor savollar:</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="sendQuickAiPrompt('Eng yaxshi smartfon qaysi?')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 font-semibold text-[11px] transition-all border border-indigo-200/50 dark:border-indigo-800/40">
+            📱 Smartfonlar
+          </button>
+          <button onclick="sendQuickAiPrompt('Kun chegirmalari qanaqa?')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-300 font-semibold text-[11px] transition-all border border-rose-200/50 dark:border-rose-800/40">
+            🔥 Chegirmalar
+          </button>
+          <button onclick="sendQuickAiPrompt('Erkaklar uchun sovg\'a tavsiya qil')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-600 dark:text-amber-300 font-semibold text-[11px] transition-all border border-amber-200/50 dark:border-amber-800/40">
+            🎁 Sovg'alar
+          </button>
+          <button onclick="sendQuickAiPrompt('Qanday promo kodlar bor?')" class="px-2.5 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-purple-600 dark:text-purple-300 font-semibold text-[11px] transition-all border border-purple-200/50 dark:border-purple-800/40">
+            🎟️ Promo kodlar
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- AI Chat Input Footer -->
+    <div class="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
+      <form onsubmit="handleAiInput(event)" class="flex items-center gap-2">
+        <input type="text" id="ai-chat-input" placeholder="AI dan istalgan narsani so'rang..." 
+          class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        
+        <button type="button" onclick="simulateVoiceInput()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center transition-colors" title="Ovozli qidiruv">
+          <i class="fa-solid fa-microphone"></i>
+        </button>
+
+        <button type="submit" class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md transition-all active:scale-95">
+          <i class="fa-solid fa-paper-plane text-xs"></i>
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Javascript fayllari -->
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
